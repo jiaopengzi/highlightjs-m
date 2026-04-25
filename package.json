@@ -34,6 +34,8 @@
     "@types/node": "24.12.2",
     "@typescript/native-preview": "7.0.0-dev.20260328.1",
     "bumpp": "11.0.1",
+    "highlight.js": "11.11.1",
+    "sass": "1.99.0",
     "typescript": "6.0.3",
     "vite-plus": "0.1.19"
   },

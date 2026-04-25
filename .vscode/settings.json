@@ -38,7 +38,5 @@
     "statusBar.noFolderBackground": "#05284A",
     "statusBar.noFolderForeground": "#F8FBFF"
   },
-  "cSpell.words": [
-    "highlightjs"
-  ]
+  "cSpell.words": ["bumpp", "highlightjs", "npmjs", "tsgo", "Vite", "voidzero"]
 }
