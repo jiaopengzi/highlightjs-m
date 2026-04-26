@@ -1,0 +1,98 @@
+/*
+ * FilePath    : highlightjs-m\src\theme.scss
+ * Author      : jiaopengzi
+ * Blog        : https://jiaopengzi.com
+ * Copyright   : Copyright (c) 2026 by jiaopengzi, All Rights Reserved.
+ * Description : Power Query M 语言的 highlight.js 主题样式。参考了 Power Query 编辑器的默认配色风格，并确保易于被下游覆盖。
+ *               所有规则均限定在 [data-lang="m"] / [data-lang="pq"] 作用域内，避免与其他语言主题（如 highlightjs-dax）产生样式冲突。
+ */
+
+:is([data-lang="m"], [data-lang="pq"]) {
+    .hljs {
+        color: #333;
+        background: #f8f8f8;
+        padding: 1em;
+        display: block;
+        overflow-x: auto;
+    }
+
+    /* Base placeholders */
+    .hljs-code,
+    .hljs-property,
+    .hljs-punctuation,
+    .hljs-operator,
+    .hljs-char.escape_,
+    .hljs-variable.language_,
+    .hljs-title.class_.inherited__,
+    .hljs-title.function_ {
+        color: #333;
+    }
+
+    /* Keywords and built-ins */
+    .hljs-keyword,
+    .hljs-built_in {
+        color: #0000ff;
+        font-weight: 500;
+    }
+
+    /* Numbers */
+    .hljs-number {
+        color: #098658;
+    }
+
+    /* Strings and quoted identifiers */
+    .hljs-meta .hljs-string,
+    .hljs-string {
+        color: #a31515;
+    }
+
+    /* Comments */
+    .hljs-comment,
+    .hljs-quote {
+        color: #008000;
+    }
+
+    /* Symbols / special identifiers like #shared, #date */
+    .hljs-symbol,
+    .hljs-meta {
+        color: #2b91af;
+    }
+
+    /* Attributes / Record keys */
+    .hljs-attr,
+    .hljs-attribute {
+        color: #000;
+    }
+
+    /* Additional specific overrides if needed (types, literals, and variables in the same light-green/teal family) */
+    .hljs-type,
+    .hljs-literal {
+        color: #16706b;
+    }
+
+    .hljs-variable,
+    .hljs-template-variable {
+        color: #000;
+    }
+
+    /* General structure elements */
+    .hljs-emphasis {
+        font-style: italic;
+    }
+
+    .hljs-strong {
+        font-weight: 700;
+    }
+
+    .hljs-addition {
+        background-color: #144212;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .hljs-deletion {
+        background-color: #600;
+        display: inline-block;
+        width: 100%;
+    }
+}

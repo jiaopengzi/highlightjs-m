@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="data:," />
+        <title>Power Query M Syntax Highlighting Demo</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+                margin: 2rem;
+                color: #333;
+            }
+            pre {
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-family: "JetBrains Mono", "Courier New", Courier, monospace;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Power Query M highlight.js demo</h1>
+        <p>Local preview for the Power Query M language definition and theme.</p>
+
+        <pre data-lang="m"><code class="language-m">
+// A simple Power Query M expression
+let
+    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("...", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+    
+    // Demonstrate basic types and variables
+    MyRecord = [ Name = "Alice", Age = 30, IsActive = true ],
+    MyList = { 1, 2, 3.14, null },
+    
+    /*
+     * Multi-line comment
+     * using intrinsic functions and #date
+     */
+    CurrentDate = #date(2026, 4, 25),
+    
+    // An anonymous function using the 'each' shorthand
+    IncrementedList = List.Transform(MyList, each _ + 1)
+in
+    IncrementedList
+        </code></pre>
+
+        <pre data-lang="m"><code class="language-m">
+let
+  fx0 = (
+    FolderName as text, 
+    RemoveFirstRows as number, 
+    RemoveLastRows as number, 
+    optional SheetNameList as list, 
+    optional ColumnName as text, 
+    optional ColumnType as text, 
+    optional NameStartNumber as number, 
+    optional Length as number
+  ) as table =>
+    let
+      Types0 = List.Buffer(
+        {type text, type number, Int64.Type, type date, type datetime, type time}
+      ), 
+      Types1 = List.Buffer({"文本", "小数", "整数", "日期", "日期时间", "时间"}), 
+      ColumnNameTable0 = Table.Buffer(
+        Excel.Workbook(File.Contents(Path & "\00_config\01_名称管理.xlsx"), true, true){
+          [Item = "ColumnNameTable", Kind = "Table"]
+        }[Data]
+      ), 
+      ColumnNameTable0Fields = List.Buffer(Table.ColumnNames(ColumnNameTable0)), 
+      TypeListNewjpz = List.Buffer(
+        List.Zip({ColumnNameTable0Fields, List.Transform({0, 2, 0, 0, 2, 0}, each Types0{_})})
+      ), 
+      ColumnNameTable1 = Table.Buffer(Table.TransformColumnTypes(ColumnNameTable0, TypeListNewjpz)), 
+      ColumnNameTable2 = Table.Buffer(Table.SelectRows(ColumnNameTable1, each ([文件夹] = FolderName))), 
+      ColumnCount = Table.RowCount(ColumnNameTable2), 
+      ColumnNameTableX = Table.Buffer(Table.SelectRows(ColumnNameTable2, each [是否显示] = "是")), 
+      ColumnNameListOld = List.Buffer(
+        List.Transform(ColumnNameTableX[ID], each "Column" & Text.From(_))
+      ), 
+      ColumnNameListNew = List.Buffer(List.Zip({ColumnNameListOld, ColumnNameTableX[统一名称]})), 
+      TypeListNew = List.Buffer(
+        List.Zip({ColumnNameTableX[统一名称], List.Transform(ColumnNameTableX[字段类型ID], each Types0{_})})
+      ), 
+      FileList0 = Table.Buffer(Folder.Files(Path & "\" & FolderName)), 
+      BinaryList0 = List.Buffer(FileList0[Content]), 
+      List0 = List.Buffer({0 .. List.Count(BinaryList0) - 1}), 
+      Extension0 = List.Buffer(FileList0[Extension]), 
+      NameList0 = List.Buffer(FileList0[Name]), 
+      NameList1 = List.Transform(NameList0, each Text.Middle(_, NameStartNumber, Length)), 
+      TableList0 = List.Buffer(
+        List.Transform(
+          List0, 
+          (n) =>
+            let
+              wb = Table.SelectColumns(
+                if SheetNameList
+                  &lt;&gt; null
+                  and Text.Contains(Extension0{n}, "Csv", Comparer.OrdinalIgnoreCase)
+                then
+                  #table(ColumnNameListOld, {})
+                else if SheetNameList
+                  = null
+                  and Text.Contains(Extension0{n}, "Csv", Comparer.OrdinalIgnoreCase)
+                then
+                  Table.RemoveLastN(
+                    Table.RemoveFirstN(
+                      Csv.Document(BinaryList0{n}, [Delimiter = ",", Columns = ColumnCount]), 
+                      RemoveFirstRows
+                    ), 
+                    RemoveLastRows
+                  )
+                else if SheetNameList = null then
+                  Table.Combine(
+                    List.Transform(
+                      Table.SelectRows(
+                        Excel.Workbook(BinaryList0{n}, null, true), 
+                        each not Text.Contains([Name], "Filter", Comparer.OrdinalIgnoreCase)
+                      )[Data], 
+                      each Table.RemoveLastN(Table.RemoveFirstN(_, RemoveFirstRows), RemoveLastRows)
+                    )
+                  )
+                else
+                  let
+                    sheets = Table.SelectRows(
+                      Excel.Workbook(BinaryList0{n}, null, true), 
+                      each List.Contains(SheetNameList, [Name])
+                    )
+                  in
+                    if Table.IsEmpty(sheets) then
+                      #table(ColumnNameListOld, {})
+                    else
+                      Table.Combine(
+                        List.Transform(
+                          sheets[Data], 
+                          each Table.RemoveLastN(
+                            Table.RemoveFirstN(_, RemoveFirstRows), 
+                            RemoveLastRows
+                          )
+                        )
+                      ), 
+                ColumnNameListOld
+              )
+            in
+              if ColumnName = null then wb else Table.AddColumn(wb, ColumnName, each NameList1{n})
+        )
+      ), 
+      Rename0 = Table.Buffer(Table.RenameColumns(Table.Combine(TableList0), ColumnNameListNew)), 
+      Result = 
+        if ColumnName = null then
+          Table.TransformColumnTypes(Rename0, TypeListNew)
+        else
+          Table.TransformColumnTypes(
+            Rename0, 
+            TypeListNew & {{ColumnName, Types0{List.PositionOf(Types1, ColumnType)}}}
+          )
+    in
+      Result, 
+  TypeMeta0 = type function (
+    FolderName as (
+      type text
+        meta [
+          Documentation.FieldCaption = "1参:FolderName", 
+          Documentation.SampleValues = {"订单信息"}, 
+          Documentation.AllowedValues = List.RemoveItems(
+            List.Transform(
+              List.Distinct(Folder.Files(Path)[Folder Path]), 
+              each Replacer.ReplaceText(Replacer.ReplaceText(_, Path, ""), "\", "")
+            ), 
+            {"00_config"}
+          )
+        ]
+    ), 
+    RemoveFirstRows as (
+      type number
+        meta [
+          Documentation.FieldCaption  = "2参:RemoveFirstRows", 
+          Documentation.SampleValues  = {1}, 
+          Documentation.AllowedValues = {0 .. 50}
+        ]
+    ), 
+    RemoveLastRows as (
+      type number
+        meta [
+          Documentation.FieldCaption  = "3参:RemoveLastRows", 
+          Documentation.SampleValues  = {0}, 
+          Documentation.AllowedValues = {0 .. 50}
+        ]
+    ), 
+    optional SheetNameList as (
+      type list
+        meta [
+          Documentation.FieldCaption = "4参:SheetNameList", 
+          Documentation.SampleValues = {"sheet 名称"}, 
+          Documentation.AllowedValues = List.Select(
+            List.Distinct(
+              List.Combine(
+                List.Transform(
+                  Table.SelectRows(
+                    Folder.Files(Path), 
+                    each not Text.Contains([Folder Path], "00_config")
+                      and Text.Contains(Text.Lower([Extension]), "xls")
+                  )[Content], 
+                  each Excel.Workbook(_)[Name]
+                )
+              )
+            ), 
+            each not Text.Contains(_, "FilterDatabase")
+          )
+        ]
+    ), 
+    optional ColumnName as (
+      type text
+        meta [
+          Documentation.FieldCaption = "5参:ColumnName", 
+          Documentation.SampleValues = {"NewName"}
+        ]
+    ), 
+    optional ColumnType as (
+      type text
+        meta [
+          Documentation.FieldCaption  = "6参:ColumnType", 
+          Documentation.SampleValues  = {"文本"}, 
+          Documentation.AllowedValues = {"文本", "小数", "整数", "日期", "日期时间", "时间"}
+        ]
+    ), 
+    optional NameStartNumber as (
+      type number
+        meta [
+          Documentation.FieldCaption  = "7参:NameStartNumber", 
+          Documentation.SampleValues  = {0}, 
+          Documentation.AllowedValues = {1 .. 50}
+        ]
+    ), 
+    optional Length as (
+      type number
+        meta [
+          Documentation.FieldCaption  = "8参:Length", 
+          Documentation.SampleValues  = {1}, 
+          Documentation.AllowedValues = {1 .. 50}
+        ]
+    )
+  ) as table
+    meta [
+      Documentation.Name = "TableXlsxCsv", 
+      Documentation.LongDescription
+        = "返回同一文件夹下相同字段的表格合并后的表格,兼容 XLSX, XLS, CSV 三种常见的格式,兼容一个 WorkBook 中多个相同字段的 WorkSheet 的 Excel 文件;兼容条件筛选 WorkBook 中目标 WorkSheet 合并.
+         <ul>1、&lt;00_config&gt;文件夹下的名称管理 Excel 文件需要在使用 TableXlsxCsv 提前配置好.</ul>
+         <ul>2、当参数 SheetNameList 不填写或为 null 时,表示合并文件夹中 WorkBook 所有 WorkSheet 及 CSV 文件; 该参数不为 null 时,则过滤掉 CSV 格式文件.</ul>
+         <ul>3、当参数 ColumnName 不会为 null 时, 后四个参数 ColumnName, TypeNumber, NameStartNumber, Length 必填.</ul>
+         <ul>参数</ul>
+         <ul>
+           <li> <code>FolderName</code>：     1参, Path 路径下需要合并表的文件夹名称.</li>
+           <li> <code>RemoveFirstRows</code>：2参,从顶部开始移除的行数.</li>
+           <li> <code>RemoveLastRows</code>： 3参,从底部开始移除的行数.</li>
+           <li> <code>SheetNameList</code>：  4参, WorkBook 中,目标 WorkSheet 名称 list.</li>
+           <li> <code>ColumnName</code>：     5参,添加列的名称.</li>
+           <li> <code>ColumnType</code>：     6参,添加列的类型.</li>
+           <li> <code>NameStartNumber</code>：7参,文件名称字符开始的索引.</li>
+           <li> <code>Length</code>：         8参,文件名称在 NameStartNumber 后的长度.</li>
+
+         </ul>
+         ", 
+       Documentation.WhoAskedTheRightQuestion = "www.jiaopengzi.com", 
+       Documentation.Author = "焦棚子", 
+       Documentation.Examples = {
+         [
+           Description = "1、从文件夹&lt;订单信息&gt;中合并所有表格,且不用文件名称添加列.", 
+           Code        = "TableXlsxCsv( " & """订单信息""" & ", 1, 0 )", 
+           Result      = "从文件夹&lt;订单信息&gt;中每个文件中从顶部移除 1 行后合并所有表,且不用文件名称添加列;第四至第八参数均不填写."
+         ], 
+         [
+           Description = "1、从文件夹&lt;订单信息&gt;中合并 WorkSheet 为张三和李四的表格,且不用文件名称添加列.", 
+           Code = "TableXlsxCsv( " & """订单信息""" & ", 1, 0, {""" & "张三" & """," & """李四" & """})", 
+           Result = "从文件夹&lt;订单信息&gt;中每个文件中从顶部移除 1 行后合并所有表,且不用文件名称添加列;第四至第八参数均不填写."
+         ], 
+         [
+           Description = "2、从文件夹&lt;订单信息&gt;中合并 WorkSheet 为张三的表格,使用文件名称按照规则添加列.", 
+
+          Code = "TableXlsxCsv( "
+            & """订单信息"""
+            & ", 1, 3, {"""
+            & "张三"
+            & """}, "
+            & """数据日期"""
+            & ", "
+            & """日期"""
+            & ", 5, 10 )", 
+            Result
+            = "从文件夹&lt;订单信息&gt;中每个文件中, sheet 名称为:张三的表中,从顶部移除 1 行并且从底部移除 3 行后合并表;当第五参数 ColumnName 填写时, 后四个参数必填,添加列的名称:数据日期,数据类型为:日期格式,按照文件名称从 5 个字符开始取 10 个字符."
+        ]
+      }
+    ], 
+  fx1 = Value.ReplaceType(fx0, TypeMeta0)
+in
+  fx1
+        </code></pre>
+        <script type="module">
+            import hljs from "highlight.js/lib/core"
+            import m from "./src/index.ts"
+            import "./src/theme.scss"
+
+            // Register Power Query M language
+            hljs.registerLanguage("m", m)
+
+            // Highlight all code blocks
+            document.addEventListener("DOMContentLoaded", () => {
+                document.querySelectorAll("pre code").forEach((block) => {
+                    hljs.highlightElement(block)
+                    // 将语言标识写到父 <pre> 的 data-lang，驱动主题 CSS 作用域
+                    const lang = block.className.match(/language-(\S+)/)?.[1]
+                    if (lang && block.parentElement) block.parentElement.dataset.lang = lang
+                })
+            })
+        </script>
+    </body>
+</html>

@@ -1,43 +1,58 @@
 {
-  "name": "highlightjs-m",
-  "version": "0.0.0",
-  "description": "A starter for creating a TypeScript package.",
-  "homepage": "https://github.com/author/library#readme",
-  "bugs": {
-    "url": "https://github.com/author/library/issues"
-  },
-  "license": "MIT",
-  "author": "Author Name <author.name@mail.com>",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/author/library.git"
-  },
-  "files": [
-    "dist"
-  ],
-  "type": "module",
-  "exports": {
-    ".": "./dist/index.mjs",
-    "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "scripts": {
-    "build": "vp pack",
-    "dev": "vp pack --watch",
-    "test": "vp test",
-    "check": "vp check",
-    "prepublishOnly": "vp run build"
-  },
-  "devDependencies": {
-    "@types/node": "24.12.2",
-    "@typescript/native-preview": "7.0.0-dev.20260328.1",
-    "bumpp": "11.0.1",
-    "highlight.js": "11.11.1",
-    "sass": "1.99.0",
-    "typescript": "6.0.3",
-    "vite-plus": "0.1.19"
-  },
-  "packageManager": "pnpm@10.33.2"
+    "name": "highlightjs-m",
+    "version": "1.0.0-beta1",
+    "description": "Power Query M language definition for highlight.js with an optional theme.",
+    "keywords": [
+        "highlight.js",
+        "power-query",
+        "power-query-m",
+        "powerbi",
+        "syntax-highlighting"
+    ],
+    "homepage": "https://github.com/jiaopengzi/highlightjs-m#readme",
+    "bugs": {
+        "url": "https://github.com/jiaopengzi/highlightjs-m/issues"
+    },
+    "license": "MIT",
+    "author": "jiaopengzi <jiaopengzi@outlook.com>",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jiaopengzi/highlightjs-m.git"
+    },
+    "style": "./dist/theme.css",
+    "files": [
+        "dist"
+    ],
+    "type": "module",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.cts",
+    "exports": {
+        ".": {
+            "import": "./dist/index.mjs",
+            "require": "./dist/index.cjs"
+        },
+        "./package.json": "./package.json",
+        "./theme.css": "./dist/theme.css"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "vp pack",
+        "dev": "vp pack --watch",
+        "test": "vp test",
+        "check": "vp check",
+        "prepublishOnly": "vp run build"
+    },
+    "devDependencies": {
+        "@types/node": "24.12.2",
+        "@typescript/native-preview": "7.0.0-dev.20260328.1",
+        "bumpp": "11.0.1",
+        "highlight.js": "11.11.1",
+        "sass": "1.99.0",
+        "typescript": "6.0.3",
+        "vite-plus": "0.1.19"
+    },
+    "packageManager": "pnpm@10.33.2"
 }
