@@ -1,6 +1,6 @@
 {
     "name": "highlightjs-m",
-    "version": "1.0.0-beta1",
+    "version": "1.0.0",
     "description": "Power Query M language definition for highlight.js with an optional theme.",
     "keywords": [
         "highlight.js",
